@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Цифрові технології в сучасному суспільстві — 9 клас</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- html2pdf.js for full Cyrillic PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #7c3aed, #2563eb, #10b981);
+            border-radius: 9999px;
+        }
+        /* Subtle animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        /* Print styles for fallback PDF export */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #pdf-report-content, #pdf-report-content * {
+                visibility: visible;
+            }
+            #pdf-report-content {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-indigo-50/40 to-emerald-50/40 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (Replaces alert/confirm) -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-purple-100 animate-fade-in">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-blue-600 text-white flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-circle-question"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-800">Підтвердження</h3>
+            </div>
+            <p id="modal-message" class="text-slate-600 text-sm mb-6 leading-relaxed"></p>
+            <div class="flex justify-end gap-3">
+                <button id="modal-cancel" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Скасувати</button>
+                <button id="modal-confirm" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-500 hover:opacity-95 shadow-md transition">Підтвердити</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-40 bg-gradient-to-r from-purple-700 via-blue-700 to-emerald-600 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Left: Mobile Menu Button + Required Badge -->
+            <div class="flex items-center gap-3">
+                <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl bg-white/15 hover:bg-white/25 transition focus:outline-none" aria-label="Меню">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <div class="flex items-center gap-2 bg-white/15 backdrop-blur-md border border-white/25 px-3 py-1.5 rounded-full shadow-sm">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
+                    <span class="text-xs sm:text-sm font-bold tracking-wide leading-tight">
+                        9 НУШ: Цифрові технології в сучасному суспільстві
+                    </span>
+                </div>
+            </div>
+
+            <!-- Right: Student Status + Quick PDF -->
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                <button onclick="navigateTo('home')" class="hidden sm:flex items-center gap-2 bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-xl text-xs font-medium transition border border-white/20">
+                    <i class="fa-solid fa-user-graduate text-emerald-300"></i>
+                    <span id="header-student-label">Введіть дані учня</span>
+                </button>
+                <button onclick="navigateTo('results')" class="flex items-center gap-2 bg-white text-blue-700 hover:bg-emerald-50 px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold shadow-md transition">
+                    <i class="fa-solid fa-file-pdf text-purple-600"></i>
+                    <span>Звіт PDF</span>
+                </button>
+            </div>
+        </div>
+        <!-- Overall Progress Bar -->
+        <div class="w-full h-1.5 bg-black/20">
+            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-emerald-300 via-cyan-300 to-purple-300 transition-all duration-500" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Main Layout Container -->
+    <div class="max-w-7xl w-full mx-auto flex-1 flex relative">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+        <!-- Navigation Sidebar -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-[62px] left-0 z-40 lg:z-20 h-full lg:h-[calc(100vh-62px)] w-72 bg-white/95 lg:bg-white/80 backdrop-blur-md border-r border-indigo-100 shadow-xl lg:shadow-none transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col overflow-y-auto">
+            <div class="p-4 border-b border-indigo-100 flex items-center justify-between lg:hidden bg-gradient-to-r from-purple-700 via-blue-700 to-emerald-600 text-white">
+                <span class="font-bold text-sm">Навігація посібника</span>
+                <button id="close-sidebar-btn" class="p-1.5 rounded-lg bg-white/20 hover:bg-white/30">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <nav class="p-3 space-y-1 flex-1" id="sidebar-nav">
+                <!-- Home -->
+                <button data-section="home" onclick="navigateTo('home')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition">
+                    <i class="fa-solid fa-house w-5 text-center"></i>
+                    <span>Головна та профіль</span>
+                </button>
+
+                <div class="pt-3 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Теоретичні розділи
+                </div>
+
+                <!-- 6 Theory Sections -->
+                <button data-section="theory-1" onclick="navigateTo('theory-1')" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium transition">
+                    <span class="flex items-center gap-3 truncate">
+                        <i class="fa-solid fa-microchip w-5 text-center text-purple-600"></i>
+                        <span class="truncate">1. Цифрові технології XXI ст.</span>
+                    </span>
+                    <span id="badge-theory-1" class="hidden text-emerald-500 text-xs"><i class="fa-solid fa-circle-check"></i></span>
+                </button>
+
+                <button data-section="theory-2" onclick="navigateTo('theory-2')" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium transition">
+                    <span class="flex items-center gap-3 truncate">
+                        <i class="fa-solid fa-file-signature w-5 text-center text-blue-600"></i>
+                        <span class="truncate">2. Цифровий підпис</span>
+                    </span>
+                    <span id="badge-theory-2" class="hidden text-emerald-500 text-xs"><i class="fa-solid fa-circle-check"></i></span>
+                </button>
+
+                <button data-section="theory-3" onclick="navigateTo('theory-3')" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium transition">
+                    <span class="flex items-center gap-3 truncate">
+                        <i class="fa-solid fa-building-columns w-5 text-center text-emerald-600"></i>
+                        <span class="truncate">3. Інтернет-банкінг</span>
+                    </span>
+                    <span id="badge-theory-3" class="hidden text-emerald-500 text-xs"><i class="fa-solid fa-circle-check"></i></span>
+                </button>
+
+                <button data-section="theory-4" onclick="navigateTo('theory-4')" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium transition">
+                    <span class="flex items-center gap-3 truncate">
+                        <i class="fa-solid fa-bullhorn w-5 text-center text-purple-600"></i>
+                        <span class="truncate">4. Інтернет-маркетинг</span>
+                    </span>
+                    <span id="badge-theory-4" class="hidden text-emerald-500 text-xs"><i class="fa-solid fa-circle-check"></i></span>
+                </button>
+
+                <button data-section="theory-5" onclick="navigateTo('theory-5')" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium transition">
+                    <span class="flex items-center gap-3 truncate">
+                        <i class="fa-solid fa-house-signal w-5 text-center text-blue-600"></i>
+                        <span class="truncate">5. Розумний дім</span>
+                    </span>
+                    <span id="badge-theory-5" class="hidden text-emerald-500 text-xs"><i class="fa-solid fa-circle-check"></i></span>
+                </button>
+
+                <button data-section="theory-6" onclick="navigateTo('theory-6')" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium transition">
+                    <span class="flex items-center gap-3 truncate">
+                        <i class="fa-solid fa-landmark-flag w-5 text-center text-emerald-600"></i>
+                        <span class="truncate">6. Електронне урядування</span>
+                    </span>
+                    <span id="badge-theory-6" class="hidden text-emerald-500 text-xs"><i class="fa-solid fa-circle-check"></i></span>
+                </button>
+
+                <div class="pt-3 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Практика та оцінювання
+                </div>
+
+                <button data-section="practical" onclick="navigateTo('practical')" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-laptop-code w-5 text-center text-purple-600"></i>
+                        <span>Практична робота</span>
+                    </span>
+                    <span id="badge-practical" class="hidden text-emerald-500 text-xs"><i class="fa-solid fa-circle-check"></i></span>
+                </button>
+
+                <button data-section="test" onclick="navigateTo('test')" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-list-check w-5 text-center text-blue-600"></i>
+                        <span>Підсумковий тест</span>
+                    </span>
+                    <span id="badge-test" class="hidden text-xs font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700"></span>
+                </button>
+
+                <button data-section="reflection" onclick="navigateTo('reflection')" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-sm font-semibold transition">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-brain w-5 text-center text-emerald-600"></i>
+                        <span>Саморефлексія</span>
+                    </span>
+                    <span id="badge-reflection" class="hidden text-emerald-500 text-xs"><i class="fa-solid fa-circle-check"></i></span>
+                </button>
+
+                <button data-section="results" onclick="navigateTo('results')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-bold transition bg-gradient-to-r from-purple-50 via-blue-50 to-emerald-50 text-blue-800 border border-blue-100 mt-2">
+                    <i class="fa-solid fa-file-arrow-down w-5 text-center text-purple-600"></i>
+                    <span>Результати та PDF</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Progress Summary -->
+            <div class="p-4 m-3 rounded-2xl bg-gradient-to-br from-purple-600/10 via-blue-600/10 to-emerald-500/10 border border-indigo-100">
+                <div class="flex justify-between items-center text-xs font-bold text-slate-700 mb-1.5">
+                    <span>Загальний прогрес</span>
+                    <span id="sidebar-progress-pct" class="text-blue-700">0%</span>
+                </div>
+                <div class="w-full h-2 bg-white rounded-full overflow-hidden shadow-inner">
+                    <div id="sidebar-progress-bar" class="h-full bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-2">Опрацьовуй розділи та завантаж PDF для Google Класрум.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto w-full">
+            <div id="main-content" class="animate-fade-in">
+                <!-- Dynamic content rendered by JS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white/80 border-t border-indigo-100 py-4 text-center text-xs text-slate-500 mt-auto">
+        <div class="max-w-7xl mx-auto px-4">
+            Інтерактивний електронний посібник з інформатики для 9 класу НУШ • Тема: «Цифрові технології в сучасному суспільстві»
+        </div>
+    </footer>
+
+    <!-- Application JavaScript -->
+    <script>
+    // =========================================================================
+    // 1. STATE MANAGEMENT & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'digital_tech_9_nush_state_v1';
+
+    const defaultState = {
+        currentSection: 'home',
+        student: {
+            fullName: '',
+            className: ''
+        },
+        readTheory: [], // e.g. ['theory-1', 'theory-2']
+        practical: {
+            level: 'medium', // 'basic' | 'medium' | 'high'
+            completed: false,
+            score: 0,
+            maxScore: 9,
+            answers: {
+                // Basic level answers
+                basic_match_1: '', basic_match_2: '', basic_match_3: '', basic_match_4: '', basic_match_5: '', basic_match_6: '',
+                basic_note: '',
+                // Medium level answers
+                med_q1: '', med_q2: '', med_q3: '', med_q4: '', med_q5: '', med_q6: '',
+                // High level answers
+                high_projectName: '',
+                high_tech21: '',
+                high_esign: '',
+                high_banking: '',
+                high_marketing: '',
+                high_smarthome: '',
+                high_egov: ''
+            }
+        },
+        test: {
+            submitted: false,
+            score: 0,
+            answers: {
+                // 3 single choice (0.5 each)
+                q1: null, q2: null, q3: null,
+                // 4 multiple choice (1.5 each)
+                q4: [], q5: [], q6: [], q7: [],
+                // 3 matching (1.5 each -> 3 pairs x 0.5)
+                q8: ['', '', ''],
+                q9: ['', '', ''],
+                q10: ['', '', '']
+            },
+            breakdown: []
+        },
+        reflection: {
+            completed: false,
+            mood: '',
+            ratings: {
+                t1: 4, t2: 4, t3: 4, t4: 4, t5: 4, t6: 4
+            },
+            learned: '',
+            interesting: '',
+            difficult: '',
+            realLife: ''
+        }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return structuredClone(defaultState);
+            const parsed = JSON.parse(raw);
+            return {
+                ...structuredClone(defaultState),
+                ...parsed,
+                student: { ...defaultState.student, ...(parsed.student || {}) },
+                practical: {
+                    ...defaultState.practical,
+                    ...(parsed.practical || {}),
+                    answers: { ...defaultState.practical.answers, ...(parsed.practical?.answers || {}) }
+                },
+                test: {
+                    ...defaultState.test,
+                    ...(parsed.test || {}),
+                    answers: { ...defaultState.test.answers, ...(parsed.test?.answers || {}) }
+                },
+                reflection: {
+                    ...defaultState.reflection,
+                    ...(parsed.reflection || {}),
+                    ratings: { ...defaultState.reflection.ratings, ...(parsed.reflection?.ratings || {}) }
+                }
+            };
+        } catch (e) {
+            console.error('Error loading state:', e);
+            return structuredClone(defaultState);
+        }
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            updateUIStatus();
+        } catch (e) {
+            console.error('Error saving state:', e);
+        }
+    }
+
+    // =========================================================================
+    // 2. TOAST & MODAL UTILITIES (No alert/confirm)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = {
+            success: 'from-emerald-600 to-teal-600',
+            info: 'from-purple-600 to-blue-600',
+            warning: 'from-amber-500 to-orange-500',
+            error: 'from-rose-600 to-red-600'
+        };
+        const icons = {
+            success: 'fa-circle-check',
+            info: 'fa-circle-info',
+            warning: 'fa-triangle-exclamation',
+            error: 'fa-circle-xmark'
+        };
+        toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl text-white text-sm font-medium shadow-xl bg-gradient-to-r ${colors[type] || colors.info} animate-fade-in`;
+        toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(8px)';
+            toast.style.transition = 'all 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 3200);
+    }
+
+    function showConfirmModal(title, message, onConfirm) {
+        const modal = document.getElementById('custom-modal');
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-message').textContent = message;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const confirmBtn = document.getElementById('modal-confirm');
+        const cancelBtn = document.getElementById('modal-cancel');
+
+        const cleanup = () => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmBtn.onclick = null;
+            cancelBtn.onclick = null;
+        };
+
+        cancelBtn.onclick = cleanup;
+        confirmBtn.onclick = () => {
+            cleanup();
+            onConfirm();
+        };
+    }
+
+    // =========================================================================
+    // 3. THEORY DATA (6 SECTIONS + SVG INFOGRAPHICS + UKRAINIAN EXPERIENCE)
+    // =========================================================================
+    const THEORY_SECTIONS = {
+        'theory-1': {
+            id: 'theory-1',
+            num: 1,
+            title: 'Загальні відомості про цифрові технології XXI століття',
+            subtitle: 'Четверта промислова революція, ШІ, хмарні сервіси та цифрова трансформація',
+            icon: 'fa-microchip',
+            next: 'theory-2',
+            prev: 'home',
+            intro: `<strong>Цифрові технології</strong> — це сукупність методів, програмних та апаратних засобів для збору, зберігання, опрацювання й передавання даних у цифровому (двійковому) форматі. У XXI столітті вони стали фундаментом <em>Четвертої промислової революції (Індустрії 4.0)</em>, кардинально змінивши освіту, медицину, бізнес, державне управління та повсякденне життя.`,
+            keyConcepts: [
+                { title: 'Штучний інтелект (ШІ / AI)', desc: 'Системи машинного навчання та нейромережі, здатні аналізувати великі дані, генерувати тексти й зображення, допомагати в діагностиці та автоматизації.' },
+                { title: 'Хмарні технології (Cloud)', desc: 'Зберігання даних і запуск програм на віддалених серверах (Google Drive, iCloud, Microsoft Azure) із доступом з будь-якої точки світу.' },
+                { title: 'Інтернет речей (IoT)', desc: 'Мережа фізичних пристроїв із датчиками, які обмінюються даними безпосередньо через інтернет.' },
+                { title: 'Великі дані (Big Data) та 5G', desc: 'Обробка величезних масивів інформації на надвисоких швидкостях зв’язку для прийняття точних рішень.' }
+            ],
+            svgInfographic: `
+                <svg viewBox="0 0 720 260" class="w-full h-auto rounded-xl" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#7c3aed"/>
+                            <stop offset="50%" stop-color="#2563eb"/>
+                            <stop offset="100%" stop-color="#10b981"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="720" height="260" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+                    <text x="360" y="34" text-anchor="middle" font-size="16" font-weight="800" fill="#1e293b">ЕКОСИСТЕМА ЦИФРОВИХ ТЕХНОЛОГІЙ XXI СТОЛІТТЯ</text>
+                    <!-- Center Node -->
+                    <circle cx="360" cy="145" r="52" fill="url(#g1)"/>
+                    <text x="360" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">ІНДУСТРІЯ</text>
+                    <text x="360" y="160" text-anchor="middle" font-size="18" font-weight="800" fill="#ffffff">4.0</text>
+                    <!-- Connecting Lines -->
+                    <line x1="175" y1="88" x2="312" y2="128" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4"/>
+                    <line x1="175" y1="202" x2="312" y2="162" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4"/>
+                    <line x1="545" y1="88" x2="408" y2="128" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4"/>
+                    <line x1="545" y1="202" x2="408" y2="162" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4"/>
+                    <!-- Left Top -->
+                    <rect x="35" y="60" width="175" height="58" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+                    <text x="122" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#5b21b6">Штучний інтелект</text>
+                    <text x="122" y="103" text-anchor="middle" font-size="11" fill="#6d28d9">Нейромережі, автоматизація</text>
+                    <!-- Left Bottom -->
+                    <rect x="35" y="172" width="175" height="58" rx="12" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+                    <text x="122" y="197" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">Хмарні сервіси</text>
+                    <text x="122" y="215" text-anchor="middle" font-size="11" fill="#2563eb">Доступ 24/7, спільна робота</text>
+                    <!-- Right Top -->
+                    <rect x="510" y="60" width="175" height="58" rx="12" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+                    <text x="597" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">Інтернет речей (IoT)</text>
+                    <text x="597" y="103" text-anchor="middle" font-size="11" fill="#059669">Розумні пристрої та міста</text>
+                    <!-- Right Bottom -->
+                    <rect x="510" y="172" width="175" height="58" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+                    <text x="597" y="197" text-anchor="middle" font-size="13" font-weight="700" fill="#3730a3">Big Data &amp; Кіберзахист</text>
+                    <text x="597" y="215" text-anchor="middle" font-size="11" fill="#4338ca">Аналітика та безпека даних</text>
+                </svg>
+            `,
+            ukraineExp: `Україна входить до світових лідерів цифрової трансформації. Попри виклики війни, український IT-сектор залишається ключовим експортером послуг. В Україні створено освітню платформу <strong>«Дія.Освіта»</strong> для підвищення цифрової грамотності громадян, активно впроваджуються електронні журнали та щоденники (<strong>«Мрія»</strong>, «Нові знання»), а також розвивається кластер оборонних і цивільних технологій <strong>Brave1</strong> та проєкт <strong>Дія.City</strong> для IT-компаній.`,
+            fact: 'За оцінками експертів, понад 90% даних у світі було створено за останні кілька років, а цифрові навички входять до ТОП-3 вимог сучасного ринку праці.'
+        },
+
+        'theory-2': {
+            id: 'theory-2',
+            num: 2,
+            title: 'Цифровий підпис',
+            subtitle: 'КЕП, криптографічний захист, юридична сила та перевірка документів',
+            icon: 'fa-file-signature',
+            next: 'theory-3',
+            prev: 'theory-1',
+            intro: `<strong>Кваліфікований електронний підпис (КЕП)</strong> — це удосконалений електронний підпис, створений за допомогою криптографічних алгоритмів. Він має <strong>таку саму юридичну силу, як і власноручний підпис</strong> на папері, та дозволяє однозначно ідентифікувати підписанта й підтвердити цілісність документа.`,
+            keyConcepts: [
+                { title: 'Асиметричне шифрування', desc: 'Використовується пара математично пов’язаних ключів: особистий (секретний, зберігається лише у власника) та відкритий (для перевірки підпису).' },
+                { title: 'Контроль цілісності (Хешування)', desc: 'Якщо у підписаному файлі змінити бодай одну кому чи пробіл — підпис стане недійсним.' },
+                { title: 'Носії ключів', desc: 'КЕП може зберігатися у файлі (на комп’ютері/флешці), на захищеному апаратному токені або в хмарному сховищі (SmartID, Дія.Підпис).' },
+                { title: 'Неможливість підробки', desc: 'Без доступу до секретного ключа та пароля підробити цифровий підпис практично неможливо.' }
+            ],
+            svgInfographic: `
+                <svg viewBox="0 0 720 230" class="w-full h-auto rounded-xl" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="720" height="230" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+                    <text x="360" y="32" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">ЯК ПРАЦЮЄ КВАЛІФІКОВАНИЙ ЕЛЕКТРОННИЙ ПІДПИС (КЕП)</text>
+                    <!-- Step 1 -->
+                    <rect x="25" y="65" width="145" height="115" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+                    <text x="97" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#5b21b6">1. ДОКУМЕНТ</text>
+                    <text x="97" y="116" text-anchor="middle" font-size="11" fill="#4c1d95">PDF, договір</text>
+                    <text x="97" y="133" text-anchor="middle" font-size="11" fill="#4c1d95">або заява</text>
+                    <text x="97" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">Хеш-функція</text>
+                    <!-- Arrow 1 -->
+                    <path d="M175 122 L202 122" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+                    <!-- Step 2 -->
+                    <rect x="208" y="65" width="145" height="115" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <text x="280" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">2. ОСОБИСТИЙ КЛЮЧ</text>
+                    <text x="280" y="116" text-anchor="middle" font-size="11" fill="#1e40af">Шифрування</text>
+                    <text x="280" y="133" text-anchor="middle" font-size="11" fill="#1e40af">секретним ключем</text>
+                    <text x="280" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">Тільки у власника!</text>
+                    <!-- Arrow 2 -->
+                    <path d="M358 122 L385 122" stroke="#64748b" stroke-width="2.5"/>
+                    <!-- Step 3 -->
+                    <rect x="390" y="65" width="145" height="115" rx="12" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+                    <text x="462" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">3. ПЕРЕДАЧА</text>
+                    <text x="462" y="116" text-anchor="middle" font-size="11" fill="#065f46">Документ + файл</text>
+                    <text x="462" y="133" text-anchor="middle" font-size="11" fill="#065f46">підпису (.p7s)</text>
+                    <text x="462" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">Захист від змін</text>
+                    <!-- Arrow 3 -->
+                    <path d="M540 122 L567 122" stroke="#64748b" stroke-width="2.5"/>
+                    <!-- Step 4 -->
+                    <rect x="572" y="65" width="125" height="115" rx="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                    <text x="634" y="92" text-anchor="middle" font-size="12" font-weight="800" fill="#3730a3">4. ПЕРЕВІРКА</text>
+                    <text x="634" y="116" text-anchor="middle" font-size="11" fill="#312e81">Відкритим ключем</text>
+                    <text x="634" y="133" text-anchor="middle" font-size="11" fill="#312e81">отримувача</text>
+                    <text x="634" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#10b981">✔ Дійсний!</text>
+                </svg>
+            `,
+            ukraineExp: `В Україні найпопулярнішим хмарним КЕП є <strong>«Дія.Підпис»</strong>, який активується за допомогою біометрії обличчя у застосунку «Дія». Також громадяни безкоштовно отримують КЕП через <strong>ПриватБанк</strong>, Державну податкову службу (АЦСК ДПС) та сервіс <strong>«Вчасно»</strong> для електронного документообігу бізнесу. Перевірити дійсність будь-якого КЕП можна на порталі <em>czo.gov.ua</em>.`,
+            fact: 'Ніколи не передавайте свій файл особистого ключа та пароль від нього стороннім особам — це рівноцінно передачі власного паспорта з дозволом підписувати будь-які угоди.'
+        },
+
+        'theory-3': {
+            id: 'theory-3',
+            num: 3,
+            title: 'Інтернет-банкінг',
+            subtitle: 'Онлайн-платежі, мобільні необанки та правила фінансової кібербезпеки',
+            icon: 'fa-building-columns',
+            next: 'theory-4',
+            prev: 'theory-2',
+            intro: `<strong>Інтернет-банкінг</strong> — це технологія дистанційного банківського обслуговування, що дозволяє клієнтам керувати власними рахунками, здійснювати перекази, оплачувати комунальні послуги, відкривати депозити та купувати валюту через вебсайт або мобільний застосунок 24/7 без відвідування відділення.`,
+            keyConcepts: [
+                { title: 'Мобільний банкінг та Необанки', desc: 'Банки, які працюють виключно через смартфон без фізичних відділень, забезпечуючи миттєві транзакції та кешбек.' },
+                { title: 'Безконтактні платежі (NFC)', desc: 'Оплата смартфоном або годинником через Apple Pay та Google Pay із використанням токенізації (реальний номер картки не передається терміналу).' },
+                { title: 'Двофакторна автентифікація (2FA) і 3-D Secure', desc: 'Додаткове підтвердження входу або оплати через SMS-код, push-сповіщення чи біометрію (FaceID / відбиток пальця).' },
+                { title: 'Фішинг і соціальна інженерія', desc: 'Головні загрози: підроблені сайти банків та шахрайські дзвінки з проханням назвати CVV-код або код з SMS.' }
+            ],
+            svgInfographic: `
+                <svg viewBox="0 0 720 230" class="w-full h-auto rounded-xl" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="720" height="230" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+                    <text x="360" y="32" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">ЗОЛОТІ ПРАВИЛА БЕЗПЕКИ В ІНТЕРНЕТ-БАНКІНГУ</text>
+                    <!-- Card 1 -->
+                    <rect x="25" y="55" width="210" height="150" rx="14" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+                    <text x="130" y="84" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">✔ ЗАВЖДИ РОБИ</text>
+                    <text x="40" y="112" font-size="11.5" fill="#065f46">• Вмикай 2FA та біометрію</text>
+                    <text x="40" y="134" font-size="11.5" fill="#065f46">• Перевіряй HTTPS в адресі</text>
+                    <text x="40" y="156" font-size="11.5" fill="#065f46">• Використовуй віртуальну</text>
+                    <text x="48" y="172" font-size="11.5" fill="#065f46">картку для онлайн-покупок</text>
+                    <text x="40" y="192" font-size="11.5" fill="#065f46">• Встановлюй ліміти оплат</text>
+                    <!-- Card 2 -->
+                    <rect x="255" y="55" width="210" height="150" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <text x="360" y="84" text-anchor="middle" font-size="13" font-weight="800" fill="#1d4ed8">⚡ МОЖЛИВОСТІ</text>
+                    <text x="270" y="112" font-size="11.5" fill="#1e3a8a">• Перекази за номером / IBAN</text>
+                    <text x="270" y="134" font-size="11.5" fill="#1e3a8a">• Оплата комуналки та проїзду</text>
+                    <text x="270" y="156" font-size="11.5" fill="#1e3a8a">• Накопичувальні «банки»</text>
+                    <text x="270" y="176" font-size="11.5" fill="#1e3a8a">• Обмін валют та депозити</text>
+                    <text x="270" y="195" font-size="11.5" fill="#1e3a8a">• Швидкі донати на ЗСУ</text>
+                    <!-- Card 3 -->
+                    <rect x="485" y="55" width="210" height="150" rx="14" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+                    <text x="590" y="84" text-anchor="middle" font-size="13" font-weight="800" fill="#b91c1c">✖ НІКОЛИ НЕ РОБИ</text>
+                    <text x="500" y="112" font-size="11.5" fill="#991b1b">• Не називай CVV / PIN-код</text>
+                    <text x="500" y="134" font-size="11.5" fill="#991b1b">• Не диктуй SMS-коди нікому</text>
+                    <text x="500" y="156" font-size="11.5" fill="#991b1b">• Не заходь у банк через</text>
+                    <text x="508" y="172" font-size="11.5" fill="#991b1b">відкритий публічний Wi-Fi</text>
+                    <text x="500" y="192" font-size="11.5" fill="#991b1b">• Не переходь за підозр. лінками</text>
+                </svg>
+            `,
+            ukraineExp: `Український фінтех є одним із найсучасніших у Європі. <strong>Приват24</strong> став першим масовим цифровим банком країни, а <strong>Monobank</strong> (перший український необанк без відділень) зробив революцію у зручності інтерфейсу та зборах на благодійність («Банки»). Україна також входить до ТОП-5 країн світу за часткою безконтактних NFC-оплат смартфонами, а підлітки з 14 років уже можуть легально користуватися власними юніорськими картками.`,
+            fact: 'Справжній співробітник банку НІКОЛИ не запитує термін дії картки, тризначний CVV-код на звороті чи одноразовий пароль із SMS.'
+        },
+
+        'theory-4': {
+            id: 'theory-4',
+            num: 4,
+            title: 'Інтернет-маркетинг',
+            subtitle: 'Просування в мережі: SEO, SMM, таргетинг, контент-маркетинг та аналітика',
+            icon: 'fa-bullhorn',
+            next: 'theory-5',
+            prev: 'theory-3',
+            intro: `<strong>Інтернет-маркетинг (Digital-маркетинг)</strong> — це комплекс заходів із просування товарів, послуг чи особистого бренду в цифровому середовищі. На відміну від традиційної реклами (білбордів чи ТБ), він дозволяє точно обирати <em>цільову аудиторію</em> та в реальному часі вимірювати ефективність кожної витраченої гривні.`,
+            keyConcepts: [
+                { title: 'SEO (Пошукова оптимізація)', desc: 'Покращення сайту, щоб він займав найвищі позиції в органічній видачі Google за потрібними запитами.' },
+                { title: 'SMM (Маркетинг у соцмережах)', desc: 'Ведення сторінок в Instagram, TikTok, YouTube, Telegram для побудови спільноти та довіри до бренду.' },
+                { title: 'Контекстна та таргетована реклама', desc: 'Контекстна відповідає на пошуковий запит користувача (Google Ads), а таргетована показується за інтересами, віком і локацією в соцмережах.' },
+                { title: 'Інфлюенс- та контент-маркетинг', desc: 'Співпраця з блогерами та створення корисного контенту (відео, гайди, статті), який природно приваблює клієнтів.' }
+            ],
+            svgInfographic: `
+                <svg viewBox="0 0 720 240" class="w-full h-auto rounded-xl" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="720" height="240" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+                    <text x="360" y="32" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">ЦИФРОВА ВОРОНКА ПРОДАЖІВ В ІНТЕРНЕТ-МАРКЕТИНГУ</text>
+                    <!-- Funnel Layers -->
+                    <polygon points="110,55 610,55 565,92 155,92" fill="#7c3aed"/>
+                    <text x="360" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">1. ОХОПЛЕННЯ — SEO, Таргетинг, Reels/TikTok, Блогери</text>
+                    
+                    <polygon points="160,98 560,98 515,135 205,135" fill="#2563eb"/>
+                    <text x="360" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2. ІНТЕРЕС — Сайт, Відгуки, Корисний контент</text>
+                    
+                    <polygon points="210,141 510,141 465,178 255,178" fill="#0ea5e9"/>
+                    <text x="360" y="165" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3. КОНВЕРСІЯ — Замовлення, Оплата онлайн</text>
+                    
+                    <polygon points="260,184 460,184 430,220 290,220" fill="#10b981"/>
+                    <text x="360" y="207" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4. ЛОЯЛЬНІСТЬ — Email, Бонуси</text>
+                </svg>
+            `,
+            ukraineExp: `Український e-commerce та digital-ринок демонструють високу гнучкість. Найбільші маркетплейси (<strong>Rozetka, Prom.ua, OLX</strong>) використовують складні алгоритми рекомендацій і веб-аналітики. Українські локальні бренди одягу, крафтових товарів і кав’ярень успішно конкурують завдяки креативному SMM в Instagram та TikTok, а вітчизняні маркетингові агенції працюють на ринки ЄС і США.`,
+            fact: 'Критичне мислення важливе і для споживача: алгоритми реклами аналізують ваші вподобання та пошукові запити, тому варто вміти відрізняти корисну пропозицію від нав’язливої реклами.'
+        },
+
+        'theory-5': {
+            id: 'theory-5',
+            num: 5,
+            title: 'Розумний дім',
+            subtitle: 'IoT-екосистема, автоматизація побуту, енергоефективність та безпека житла',
+            icon: 'fa-house-signal',
+            next: 'theory-6',
+            prev: 'theory-4',
+            intro: `<strong>Розумний дім (Smart Home)</strong> — це система автоматизації житла на базі Інтернету речей (IoT), у якій побутові прилади, освітлення, опалення та засоби безпеки об’єднані в єдину мережу та можуть керуватися дистанційно зі смартфона, голосом або за заданими сценаріями.`,
+            keyConcepts: [
+                { title: 'Хаб (Центральний контролер)', desc: '«Мозок» системи, який з’єднує датчики та виконавчі пристрої за протоколами Wi-Fi, Zigbee, Bluetooth або Matter.' },
+                { title: 'Датчики (Сенсори)', desc: 'Збирають дані про рух, температуру, вологість, дим, відкриття дверей чи протікання води.' },
+                { title: 'Сценарії автоматизації', desc: 'Правила формату «ЯКЩО → ТО»: наприклад, «Якщо датчик виявив протікання води → перекрити кран і надіслати сповіщення на смартфон».' },
+                { title: 'Енергоефективність', desc: 'Розумні термостати й розетки зменшують витрати на електроенергію та опалення до 20–30%.' }
+            ],
+            svgInfographic: `
+                <svg viewBox="0 0 720 250" class="w-full h-auto rounded-xl" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="720" height="250" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+                    <text x="360" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">АРХІТЕКТУРА СИСТЕМИ «РОЗУМНИЙ ДІМ»</text>
+                    <!-- Roof -->
+                    <polygon points="360,48 250,105 470,105" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+                    <!-- House Body -->
+                    <rect x="275" y="105" width="170" height="115" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+                    <!-- Hub inside -->
+                    <rect x="310" y="132" width="100" height="60" rx="12" fill="#2563eb"/>
+                    <text x="360" y="158" text-anchor="middle" font-size="12" font-weight="800" fill="#ffffff">SMART HUB</text>
+                    <text x="360" y="176" text-anchor="middle" font-size="10" fill="#dbeafe">Wi-Fi / Zigbee</text>
+                    <!-- Left Modules -->
+                    <rect x="25" y="70" width="190" height="44" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+                    <text x="120" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#1e40af">💡 Розумне освітлення</text>
+                    <line x1="215" y1="92" x2="310" y2="152" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+                    <rect x="25" y="130" width="190" height="44" rx="10" fill="#d1fae5" stroke="#10b981" stroke-width="1.5"/>
+                    <text x="120" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">🌡 Клімат і термостати</text>
+                    <line x1="215" y1="152" x2="310" y2="162" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+                    <rect x="25" y="190" width="190" height="44" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+                    <text x="120" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">💧 Захист від потопу</text>
+                    <line x1="215" y1="212" x2="310" y2="172" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+                    <!-- Right Modules -->
+                    <rect x="505" y="70" width="190" height="44" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/>
+                    <text x="600" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">🛡 Охорона і камери</text>
+                    <line x1="505" y1="92" x2="410" y2="152" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+                    <rect x="505" y="130" width="190" height="44" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+                    <text x="600" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">⚡ Розумні розетки</text>
+                    <line x1="505" y1="152" x2="410" y2="162" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+                    <rect x="505" y="190" width="190" height="44" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+                    <text x="600" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#3730a3">📱 Керування зі смартфона</text>
+                    <line x1="505" y1="212" x2="410" y2="172" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4,3"/>
+                </svg>
+            `,
+            ukraineExp: `Світовою гордістю України у сфері «розумного дому» та безпеки є компанія <strong>Ajax Systems</strong>. Її бездротові системи охорони, датчики диму, протікання води та розумні реле автоматизації захищають мільйони осель у понад 160 країнах світу. Також в Україні популярні зарядні станції з керуванням через застосунок та розумні лічильники для раціонального використання електроенергії.`,
+            fact: 'Обов’язково змінюйте стандартні паролі на всіх IoT-пристроях (камерах, роутерах) та оновлюйте їхні прошивки, щоб захистити свою домашню мережу від зламу.'
+        },
+
+        'theory-6': {
+            id: 'theory-6',
+            num: 6,
+            title: 'Електронне урядування',
+            subtitle: '«Держава у смартфоні», відкриті дані, е-демократія та прозорість влади',
+            icon: 'fa-landmark-flag',
+            next: 'practical',
+            prev: 'theory-5',
+            intro: `<strong>Електронне урядування (E-Government)</strong> — це форма організації державного управління, яка за допомогою цифрових технологій забезпечує зручне, швидке та прозоре надання державних послуг громадянам і бізнесу, мінімізує бюрократію та корупційні ризики.`,
+            keyConcepts: [
+                { title: 'Моделі взаємодії', desc: 'G2C (держава — громадянам), G2B (держава — бізнесу), G2G (між державними органами).' },
+                { title: 'Електронна демократія', desc: 'Участь громадян у прийнятті рішень: електронні петиції, громадський бюджет, онлайн-опитування.' },
+                { title: 'Відкриті дані (Open Data)', desc: 'Публічний доступ до державних реєстрів, бюджетних витрат та закупівель для громадського контролю.' },
+                { title: 'Принцип «Paperless»', desc: 'Відмова від паперових довідок: державні реєстри самі обмінюються даними без участі громадянина.' }
+            ],
+            svgInfographic: `
+                <svg viewBox="0 0 720 230" class="w-full h-auto rounded-xl" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="720" height="230" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+                    <text x="360" y="32" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">ЕКОСИСТЕМА ЕЛЕКТРОННОГО УРЯДУВАННЯ В УКРАЇНІ</text>
+                    
+                    <rect x="25" y="58" width="155" height="145" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+                    <text x="102" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#5b21b6">ДІЯ</text>
+                    <text x="102" y="112" text-anchor="middle" font-size="11" fill="#4c1d95">Цифрові паспорти,</text>
+                    <text x="102" y="128" text-anchor="middle" font-size="11" fill="#4c1d95">послуги, опитування,</text>
+                    <text x="102" y="144" text-anchor="middle" font-size="11" fill="#4c1d95">єМалятко, ФОП</text>
+                    <text x="102" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed">Модель G2C</text>
+
+                    <rect x="197" y="58" width="155" height="145" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                    <text x="274" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#1d4ed8">PROZORRO</text>
+                    <text x="274" y="112" text-anchor="middle" font-size="11" fill="#1e40af">Прозорі публічні</text>
+                    <text x="274" y="128" text-anchor="middle" font-size="11" fill="#1e40af">закупівлі, відкриті</text>
+                    <text x="274" y="144" text-anchor="middle" font-size="11" fill="#1e40af">тендери для бізнесу</text>
+                    <text x="274" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">Модель G2B</text>
+
+                    <rect x="369" y="58" width="155" height="145" rx="14" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+                    <text x="446" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">E-HEALTH / HELSI</text>
+                    <text x="446" y="112" text-anchor="middle" font-size="11" fill="#065f46">Електронна медкарта,</text>
+                    <text x="446" y="128" text-anchor="middle" font-size="11" fill="#065f46">запис до лікаря,</text>
+                    <text x="446" y="144" text-anchor="middle" font-size="11" fill="#065f46">е-рецепти</text>
+                    <text x="446" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">Медицина</text>
+
+                    <rect x="541" y="58" width="155" height="145" rx="14" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                    <text x="618" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#3730a3">Е-ПЕТИЦІЇ</text>
+                    <text x="618" y="112" text-anchor="middle" font-size="11" fill="#312e81">Звернення громадян,</text>
+                    <text x="618" y="128" text-anchor="middle" font-size="11" fill="#312e81">бюджет участі,</text>
+                    <text x="618" y="144" text-anchor="middle" font-size="11" fill="#312e81">портал data.gov.ua</text>
+                    <text x="618" y="182" text-anchor="middle" font-size="11" font-weight="700" fill="#4f46e5">Е-демократія</text>
+                </svg>
+            `,
+            ukraineExp: `Україна стала <strong>першою державою у світі</strong>, де цифрові паспорти у застосунку <strong>«Дія»</strong> законодавчо прирівняні до паперових. Понад 20 мільйонів українців користуються «Дією» для отримання документів, сплати податків, оформлення «єОселі» чи «єВідновлення». Система <strong>Prozorro</strong> визнана світовим еталоном антикорупційних закупівель, а досвід України в цифровізації переймають країни ЄС та світу.`,
+            fact: 'У 2024 році Україна піднялася на 5-те місце у світі за рівнем розвитку цифрових державних послуг за рейтингом ООН (Online Services Index).'
+        }
+    };
+
+    // =========================================================================
+    // 4. FINAL TEST DATA (10 TASKS = EXACTLY 12.0 POINTS)
+    //    - 3 Single choice (0.5 pts each = 1.5)
+    //    - 4 Multiple choice (1.5 pts each = 6.0)
+    //    - 3 Matching (1.5 pts each = 4.5 -> 3 pairs x 0.5)
+    // =========================================================================
+    const TEST_QUESTIONS = [
+        // --- 3 SINGLE CHOICE (0.5 pts each) ---
+        {
+            id: 'q1', type: 'single', points: 0.5,
+            question: 'Яка технологія XXI століття передбачає об’єднання фізичних побутових пристроїв із датчиками в єдину мережу для обміну даними?',
+            options: [
+                'Інтернет речей (IoT)',
+                'Пошукова оптимізація (SEO)',
+                'Електронна петиція',
+                'Асиметричне хешування'
+            ],
+            correct: 0
+        },
+        {
+            id: 'q2', type: 'single', points: 0.5,
+            question: 'Яку юридичну силу має Кваліфікований електронний підпис (КЕП) відповідно до законодавства України?',
+            options: [
+                'Використовується лише для особистого листування',
+                'Має таку саму юридичну силу, як і власноручний підпис',
+                'Діє лише у мобільних іграх та соцмережах',
+                'Потребує обов’язкового паперового підтвердження у нотаріуса'
+            ],
+            correct: 1
+        },
+        {
+            id: 'q3', type: 'single', points: 0.5,
+            question: 'Який український державний сервіс дозволяє переглядати цифрові паспорти та отримувати державні послуги зі смартфона?',
+            options: [
+                'Prozorro',
+                'Дія',
+                'Ajax',
+                'Prom.ua'
+            ],
+            correct: 1
+        },
+
+        // --- 4 MULTIPLE CHOICE (1.5 pts each) ---
+        {
+            id: 'q4', type: 'multiple', points: 1.5,
+            question: 'Оберіть УСІ правильні твердження щодо безпеки в інтернет-банкінгу (3 правильні відповіді):',
+            options: [
+                'Потрібно вмикати двофакторну автентифікацію (2FA)',
+                'Можна повідомляти CVV-код співробітнику банку телефоном',
+                'Для інтернет-покупок безпечніше використовувати окрему віртуальну картку з лімітом',
+                'Не варто входити в онлайн-банкінг через незахищені публічні Wi-Fi мережі'
+            ],
+            correct: [0, 2, 3]
+        },
+        {
+            id: 'q5', type: 'multiple', points: 1.5,
+            question: 'Які з перелічених інструментів належать до інтернет-маркетингу? (3 правильні відповіді):',
+            options: [
+                'SEO — пошукова оптимізація сайту',
+                'SMM — просування бренду в соціальних мережах',
+                'Встановлення датчика протікання води',
+                'Таргетована та контекстна реклама'
+            ],
+            correct: [0, 1, 3]
+        },
+        {
+            id: 'q6', type: 'multiple', points: 1.5,
+            question: 'Які ключові переваги надає система «Розумний дім»? (3 правильні відповіді):',
+            options: [
+                'Автоматизація освітлення та клімат-контролю за сценаріями',
+                'Підвищення безпеки житла завдяки датчикам руху, диму та протікання',
+                'Зменшення витрат на електроенергію та опалення',
+                'Автоматичне створення кваліфікованого електронного підпису'
+            ],
+            correct: [0, 1, 2]
+        },
+        {
+            id: 'q7', type: 'multiple', points: 1.5,
+            question: 'Які складові та переваги характерні для електронного урядування? (3 правильні відповіді):',
+            options: [
+                'Зменшення бюрократії та реалізація принципу Paperless (без паперів)',
+                'Відкриті дані та прозорі державні закупівлі (наприклад, Prozorro)',
+                'Електронна демократія: петиції, громадський бюджет, опитування',
+                'Обов’язкові особисті черги в кожній державній установі'
+            ],
+            correct: [0, 1, 2]
+        },
+
+        // --- 3 MATCHING TASKS (1.5 pts each = 3 pairs * 0.5) ---
+        {
+            id: 'q8', type: 'matching', points: 1.5,
+            question: 'Установіть відповідність між технологією та її практичним прикладом в Україні:',
+            left: [
+                'Інтернет-банкінг (необанк)',
+                'Розумний дім та безпека',
+                'Цифровий підпис (хмарний КЕП)'
+            ],
+            rightOptions: [
+                'Дія.Підпис',
+                'Monobank',
+                'Ajax Systems',
+                'Google Ads'
+            ],
+            correct: ['Monobank', 'Ajax Systems', 'Дія.Підпис']
+        },
+        {
+            id: 'q9', type: 'matching', points: 1.5,
+            question: 'Установіть відповідність між поняттям інтернет-маркетингу та його сутністю:',
+            left: [
+                'SEO',
+                'SMM',
+                'Таргетована реклама'
+            ],
+            rightOptions: [
+                'Просування товарів і спільнот у соцмережах',
+                'Показ оголошень аудиторії за віком, інтересами та геолокацією',
+                'Оптимізація сайту для високих позицій у пошуку Google',
+                'Безконтактна оплата смартфоном через NFC'
+            ],
+            correct: [
+                'Оптимізація сайту для високих позицій у пошуку Google',
+                'Просування товарів і спільнот у соцмережах',
+                'Показ оголошень аудиторії за віком, інтересами та геолокацією'
+            ]
+        },
+        {
+            id: 'q10', type: 'matching', points: 1.5,
+            question: 'Установіть відповідність між елементом цифрової безпеки / е-урядування та його функцією:',
+            left: [
+                'Особистий ключ КЕП',
+                'Двофакторна автентифікація (2FA)',
+                'Модель G2C в е-урядуванні'
+            ],
+            rightOptions: [
+                'Надання електронних державних послуг громадянам',
+                'Створення унікального криптографічного підпису документа',
+                'Додаткове підтвердження входу через SMS або біометрію',
+                'Керування яскравістю розумної лампочки'
+            ],
+            correct: [
+                'Створення унікального криптографічного підпису документа',
+                'Додаткове підтвердження входу через SMS або біометрію',
+                'Надання електронних державних послуг громадянам'
+            ]
+        }
+    ];
+
+    // =========================================================================
+    // 5. NAVIGATION & RENDERING ENGINE
+    // =========================================================================
+    function navigateTo(sectionId) {
+        state.currentSection = sectionId;
+        saveState();
+        renderCurrentSection();
+        closeMobileSidebar();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateUIStatus() {
+        // Update header student name
+        const label = document.getElementById('header-student-label');
+        if (state.student.fullName.trim()) {
+            label.textContent = `${state.student.fullName.trim()}${state.student.className.trim() ? ' (' + state.student.className.trim() + ')' : ''}`;
+        } else {
+            label.textContent = 'Введіть дані учня';
+        }
+
+        // Update active sidebar button
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            const sec = btn.getAttribute('data-section');
+            if (sec === state.currentSection) {
+                btn.classList.add('bg-gradient-to-r', 'from-purple-600', 'via-blue-600', 'to-emerald-500', 'text-white', 'shadow-md');
+                btn.classList.remove('text-slate-700', 'hover:bg-indigo-50');
+                btn.querySelectorAll('i').forEach(i => i.classList.add('!text-white'));
+            } else {
+                btn.classList.remove('bg-gradient-to-r', 'from-purple-600', 'via-blue-600', 'to-emerald-500', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-700', 'hover:bg-indigo-50');
+                btn.querySelectorAll('i').forEach(i => i.classList.remove('!text-white'));
+            }
+        });
+
+        // Update completion badges
+        for (let i = 1; i <= 6; i++) {
+            const b = document.getElementById(`badge-theory-${i}`);
+            if (b) b.classList.toggle('hidden', !state.readTheory.includes(`theory-${i}`));
+        }
+        const bPrac = document.getElementById('badge-practical');
+        if (bPrac) bPrac.classList.toggle('hidden', !state.practical.completed);
+
+        const bTest = document.getElementById('badge-test');
+        if (bTest) {
+            if (state.test.submitted) {
+                bTest.classList.remove('hidden');
+                bTest.textContent = `${state.test.score}/12`;
+            } else {
+                bTest.classList.add('hidden');
+            }
+        }
+
+        const bRef = document.getElementById('badge-reflection');
+        if (bRef) bRef.classList.toggle('hidden', !state.reflection.completed);
+
+        // Calculate global progress (6 theory + practical + test + reflection = 9 steps)
+        let stepsDone = state.readTheory.length;
+        if (state.practical.completed) stepsDone++;
+        if (state.test.submitted) stepsDone++;
+        if (state.reflection.completed) stepsDone++;
+        const pct = Math.round((stepsDone / 9) * 100);
+
+        document.getElementById('global-progress-bar').style.width = `${pct}%`;
+        document.getElementById('sidebar-progress-bar').style.width = `${pct}%`;
+        document.getElementById('sidebar-progress-pct').textContent = `${pct}%`;
+    }
+
+    function renderCurrentSection() {
+        const container = document.getElementById('main-content');
+        container.classList.remove('animate-fade-in');
+        void container.offsetWidth; // trigger reflow
+        container.classList.add('animate-fade-in');
+
+        const sec = state.currentSection;
+        if (sec === 'home') renderHome(container);
+        else if (sec.startsWith('theory-')) renderTheory(container, THEORY_SECTIONS[sec]);
+        else if (sec === 'practical') renderPractical(container);
+        else if (sec === 'test') renderTest(container);
+        else if (sec === 'reflection') renderReflection(container);
+        else if (sec === 'results') renderResults(container);
+        updateUIStatus();
+    }
+
+    // =========================================================================
+    // 6. VIEW: HOME & STUDENT PROFILE
+    // =========================================================================
+    function renderHome(container) {
+        const readCount = state.readTheory.length;
+        container.innerHTML = `
+            <!-- Hero Banner -->
+            <div class="rounded-3xl bg-gradient-to-br from-purple-700 via-blue-700 to-emerald-600 p-6 sm:p-8 text-white shadow-xl mb-6 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/10 blur-2xl"></div>
+                <div class="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-emerald-300/20 blur-2xl"></div>
+                <div class="relative z-10">
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold tracking-wide mb-3 backdrop-blur-sm">
+                        <i class="fa-solid fa-graduation-cap mr-1"></i> Інформатика • 9 клас НУШ
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-3">
+                        Цифрові технології в сучасному суспільстві
+                    </h1>
+                    <p class="text-blue-50 text-sm sm:text-base max-w-2xl leading-relaxed mb-5">
+                        Інтерактивний електронний посібник допоможе тобі опанувати сучасні цифрові сервіси, виконати різнорівневу практичну роботу, перевірити знання в підсумковому тесті та зберегти готовий PDF-звіт для Google Класрум.
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="navigateTo('theory-1')" class="px-5 py-2.5 rounded-xl bg-white text-blue-700 font-bold text-sm shadow-lg hover:bg-emerald-50 transition flex items-center gap-2">
+                            <span>Почати навчання</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button onclick="navigateTo('test')" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-list-check"></i>
+                            <span>Перейти до тесту</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Identification Card -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-md border border-indigo-100 mb-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-blue-600 text-white flex items-center justify-center shadow">
+                        <i class="fa-solid fa-id-card"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Картка учня / учениці</h2>
+                        <p class="text-xs text-slate-500">Ці дані автоматично відобразяться у твоєму PDF-звіті для вчителя</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label for="input-fullname" class="block text-xs font-bold text-slate-600 mb-1.5">Прізвище та ім’я</label>
+                        <input id="input-fullname" type="text" value="${escapeHtml(state.student.fullName)}" placeholder="Наприклад: Коваленко Максим"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm transition">
+                    </div>
+                    <div>
+                        <label for="input-class" class="block text-xs font-bold text-slate-600 mb-1.5">Клас</label>
+                        <input id="input-class" type="text" value="${escapeHtml(state.student.className)}" placeholder="Наприклад: 9-А"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm transition">
+                    </div>
+                </div>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs text-slate-500"><i class="fa-solid fa-floppy-disk text-emerald-500 mr-1"></i> Усі результати автоматично зберігаються у браузері</span>
+                    <button onclick="saveStudentProfile()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-500 text-white text-sm font-bold shadow hover:opacity-95 transition">
+                        Зберегти дані
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Progress Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div onclick="navigateTo('theory-1')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-purple-100 hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center"><i class="fa-solid fa-book-open"></i></span>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700">${readCount}/6</span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm">Теорія</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">6 розділів + досвід України</p>
+                </div>
+
+                <div onclick="navigateTo('practical')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-blue-100 hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center"><i class="fa-solid fa-laptop-code"></i></span>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-full ${state.practical.completed ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                            ${state.practical.completed ? 'Виконано' : 'Очікує'}
+                        </span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm">Практична робота</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">3 рівні складності на вибір</p>
+                </div>
+
+                <div onclick="navigateTo('test')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-emerald-100 hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-list-check"></i></span>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-full ${state.test.submitted ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                            ${state.test.submitted ? state.test.score + ' / 12 б.' : '10 завдань'}
+                        </span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm">Підсумковий тест</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Оцінювання до 12 балів</p>
+                </div>
+
+                <div onclick="navigateTo('reflection')" class="cursor-pointer bg-white rounded-2xl p-4 shadow-sm border border-indigo-100 hover:shadow-md transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center"><i class="fa-solid fa-brain"></i></span>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-full ${state.reflection.completed ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                            ${state.reflection.completed ? 'Заповнено' : 'Очікує'}
+                        </span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm">Саморефлексія</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Оціни свій навчальний шлях</p>
+                </div>
+            </div>
+
+            <!-- 6 Chapters Quick Cards -->
+            <h2 class="text-lg font-extrabold text-slate-800 mb-3">Зміст теоретичних розділів</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${Object.values(THEORY_SECTIONS).map(sec => {
+                    const isRead = state.readTheory.includes(sec.id);
+                    return `
+                        <div onclick="navigateTo('${sec.id}')" class="cursor-pointer group bg-white rounded-2xl p-4 border border-slate-200/80 hover:border-blue-400 shadow-sm hover:shadow-md transition flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-purple-600 via-blue-600 to-emerald-500 text-white flex items-center justify-center shrink-0 text-lg shadow-sm group-hover:scale-105 transition">
+                                <i class="fa-solid ${sec.icon}"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold uppercase text-purple-600">Розділ ${sec.num}</span>
+                                    ${isRead ? '<span class="text-xs font-bold text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i>Опрацьовано</span>' : ''}
+                                </div>
+                                <h3 class="font-bold text-slate-800 text-sm sm:text-base leading-snug mt-0.5">${sec.title}</h3>
+                                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${sec.subtitle}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        `;
+    }
+
+    function saveStudentProfile() {
+        const fn = document.getElementById('input-fullname').value.trim();
+        const cl = document.getElementById('input-class').value.trim();
+        state.student.fullName = fn;
+        state.student.className = cl;
+        saveState();
+        showToast('Дані учня успішно збережено!', 'success');
+    }
+
+    // =========================================================================
+    // 7. VIEW: THEORY SECTION
+    // =========================================================================
+    function renderTheory(container, sec) {
+        const isRead = state.readTheory.includes(sec.id);
+        container.innerHTML = `
+            <!-- Section Header -->
+            <div class="rounded-3xl bg-gradient-to-r from-purple-700 via-blue-700 to-emerald-600 p-6 text-white shadow-lg mb-6">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">Розділ ${sec.num} із 6</span>
+                    ${isRead ? '<span class="px-3 py-1 rounded-full bg-emerald-400/30 border border-emerald-200/40 text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Опрацьовано</span>' : ''}
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight flex items-center gap-3">
+                    <i class="fa-solid ${sec.icon} opacity-90"></i>
+                    <span>${sec.title}</span>
+                </h1>
+                <p class="text-blue-100 text-sm mt-2">${sec.subtitle}</p>
+            </div>
+
+            <!-- Main Theory Card -->
+            <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-md border border-indigo-100 mb-6 space-y-6">
+                <!-- Intro -->
+                <div class="text-slate-700 text-sm sm:text-base leading-relaxed bg-gradient-to-r from-purple-50/60 via-blue-50/60 to-emerald-50/60 p-4 rounded-xl border-l-4 border-blue-600">
+                    ${sec.intro}
+                </div>
+
+                <!-- Infographic -->
+                <div>
+                    <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-diagram text-purple-600"></i> Інфографіка та схема
+                    </h2>
+                    <div class="overflow-x-auto bg-slate-50 rounded-2xl p-2 border border-slate-200">
+                        ${sec.svgInfographic}
+                    </div>
+                </div>
+
+                <!-- Key Concepts Grid -->
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-blue-600"></i> Ключові поняття та складові
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        ${sec.keyConcepts.map((c, idx) => `
+                            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:shadow-sm transition">
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-purple-600 to-blue-600 text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+                                    <h3 class="font-bold text-slate-800 text-sm">${c.title}</h3>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${c.desc}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Ukrainian Experience Block -->
+                <div class="rounded-2xl p-5 bg-gradient-to-r from-blue-50 via-sky-50 to-amber-50 border border-blue-200 relative overflow-hidden">
+                    <div class="flex items-center gap-2.5 mb-2">
+                        <span class="inline-flex w-7 h-5 rounded overflow-hidden shadow-sm border border-slate-200 shrink-0 flex-col">
+                            <span class="bg-blue-500 h-1/2 w-full"></span>
+                            <span class="bg-yellow-400 h-1/2 w-full"></span>
+                        </span>
+                        <h2 class="font-extrabold text-blue-900 text-base">Досвід застосування в Україні</h2>
+                    </div>
+                    <p class="text-slate-700 text-sm leading-relaxed">${sec.ukraineExp}</p>
+                </div>
+
+                <!-- Important Fact -->
+                <div class="flex items-start gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm">
+                    <i class="fa-solid fa-lightbulb text-emerald-600 text-lg mt-0.5 shrink-0"></i>
+                    <div><strong>Важливо знати:</strong> ${sec.fact}</div>
+                </div>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button onclick="navigateTo('${sec.prev}')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Назад</span>
+                </button>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="toggleTheoryRead('${sec.id}')" class="px-5 py-2.5 rounded-xl text-sm font-bold shadow transition flex items-center gap-2 ${isRead ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white hover:opacity-95'}">
+                        <i class="fa-solid ${isRead ? 'fa-circle-check' : 'fa-check'}"></i>
+                        <span>${isRead ? 'Розділ опрацьовано' : 'Позначити як опрацьований'}</span>
+                    </button>
+
+                    <button onclick="markAndNext('${sec.id}', '${sec.next}')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-500 text-white text-sm font-bold shadow-md hover:opacity-95 transition flex items-center gap-2">
+                        <span>${sec.next === 'practical' ? 'До практичної роботи' : 'Наступний розділ'}</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function toggleTheoryRead(id) {
+        const idx = state.readTheory.indexOf(id);
+        if (idx === -1) {
+            state.readTheory.push(id);
+            showToast('Розділ позначено як опрацьований!', 'success');
+        } else {
+            state.readTheory.splice(idx, 1);
+            showToast('Позначку знято', 'info');
+        }
+        saveState();
+        renderCurrentSection();
+    }
+
+    function markAndNext(id, nextSec) {
+        if (!state.readTheory.includes(id)) {
+            state.readTheory.push(id);
+            saveState();
+        }
+        navigateTo(nextSec);
+    }
+
+    // =========================================================================
+    // 8. VIEW: COMPREHENSIVE PRACTICAL WORK (3 LEVELS: BASIC, MEDIUM, HIGH)
+    // =========================================================================
+    function renderPractical(container) {
+        const lvl = state.practical.level;
+        const a = state.practical.answers;
+
+        const levelMeta = {
+            basic: { name: 'Початковий рівень', max: 6, color: 'from-emerald-500 to-teal-600', desc: 'Розпізнавання цифрових сервісів за всіма 6 розділами та базовий аналіз.' },
+            medium: { name: 'Середній рівень', max: 9, color: 'from-blue-600 to-indigo-600', desc: 'Розв’язання практичних кейсів із кожного тематичного розділу.' },
+            high: { name: 'Високий рівень', max: 12, color: 'from-purple-600 via-blue-600 to-emerald-500', desc: 'Проєктування власної комплексної цифрової екосистеми із застосуванням усіх 6 технологій.' }
+        };
+
+        let taskHtml = '';
+
+        if (lvl === 'basic') {
+            const options = [
+                'Цифрові технології XXI ст. (Хмара / ШІ)',
+                'Цифровий підпис (КЕП / Дія.Підпис)',
+                'Інтернет-банкінг (Приват24 / Monobank)',
+                'Інтернет-маркетинг (SEO / SMM)',
+                'Розумний дім (IoT / Ajax)',
+                'Електронне урядування (Дія / Prozorro)'
+            ];
+            const scenarios = [
+                { key: 'basic_match_1', text: '1. Учень зберігає спільну презентацію на Google Диску та використовує ШІ для підбору ідей.' },
+                { key: 'basic_match_2', text: '2. Підприємець підписує електронний договір зі смартфона за допомогою біометрії обличчя.' },
+                { key: 'basic_match_3', text: '3. Родина сплачує комунальні послуги онлайн та встановлює ліміт на інтернет-оплати карткою.' },
+                { key: 'basic_match_4', text: '4. Шкільний стартап запускає таргетовану рекламу в Instagram для продажу еко-сумок.' },
+                { key: 'basic_match_5', text: '5. Датчик виявляє протікання води на кухні, перекриває кран і надсилає тривогу на телефон.' },
+                { key: 'basic_match_6', text: '6. Громадянин підписує електронну петицію та перевіряє цифровий паспорт у смартфоні.' }
+            ];
+            taskHtml = `
+                <div class="space-y-4">
+                    <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900">
+                        <strong>Завдання (Початковий рівень, до 6 балів):</strong> Прочитай 6 життєвих ситуацій та визнач, до якого тематичного розділу цифрових технологій належить кожна з них. Наприкінці напиши короткий висновок.
+                    </div>
+                    ${scenarios.map(s => `
+                        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+                            <p class="text-sm font-medium text-slate-800 mb-2">${s.text}</p>
+                            <select id="${s.key}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:border-emerald-500 outline-none">
+                                <option value="">— Оберіть відповідний розділ —</option>
+                                ${options.map(opt => `<option value="${opt}" ${a[s.key] === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+                            </select>
+                        </div>
+                    `).join('')}
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">Короткий висновок: яким із цих сервісів ти користуєшся найчастіше і чому?</label>
+                        <textarea id="basic_note" rows="3" placeholder="Напиши 2–3 речення..." class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:border-emerald-500 outline-none">${escapeHtml(a.basic_note)}</textarea>
+                    </div>
+                </div>
+            `;
+        } else if (lvl === 'medium') {
+            const cases = [
+                { key: 'med_q1', tag: '1. Цифрові технології XXI ст.', prompt: 'Опиши, як хмарні сервіси та штучний інтелект можуть допомогти твоєму класу підготувати спільний навчальний проєкт.' },
+                { key: 'med_q2', tag: '2. Цифровий підпис', prompt: 'Тобі надіслали файл договору, підписаний КЕП. Як переконатися, що підпис справжній, і чому не можна передавати свій особистий ключ іншим?' },
+                { key: 'med_q3', tag: '3. Інтернет-банкінг', prompt: 'Тобі зателефонував «працівник банку» і попросив назвати 3 цифри на звороті картки та код із SMS. Опиши правильний алгоритм твоїх дій.' },
+                { key: 'med_q4', tag: '4. Інтернет-маркетинг', prompt: 'Ти відкриваєш онлайн-магазин авторських стікерів. Які 2 інструменти інтернет-маркетингу (SEO, SMM, таргетинг, блогери) ти обереш і чому?' },
+                { key: 'med_q5', tag: '5. Розумний дім', prompt: 'Склади 2 логічні сценарії автоматизації «ЯКЩО → ТО» для безпеки та економії електроенергії у квартирі.' },
+                { key: 'med_q6', tag: '6. Електронне урядування', prompt: 'Наведи 2 приклади послуг у «Дії» або Prozorro, які економлять час громадян і зменшують корупцію.' }
+            ];
+            taskHtml = `
+                <div class="space-y-4">
+                    <div class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-sm text-blue-900">
+                        <strong>Завдання (Середній рівень, до 9 балів):</strong> Проаналізуй практичні ситуації з усіх 6 розділів курсу та надай чіткі, аргументовані відповіді.
+                    </div>
+                    ${cases.map(c => `
+                        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+                            <span class="inline-block text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-full mb-1.5">${c.tag}</span>
+                            <p class="text-sm font-semibold text-slate-800 mb-2">${c.prompt}</p>
+                            <textarea id="${c.key}" rows="2" placeholder="Твоя відповідь..." class="w-full p-3 rounded-xl border border-slate-300 bg-white text-sm focus:border-blue-500 outline-none">${escapeHtml(a[c.key])}</textarea>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } else {
+            taskHtml = `
+                <div class="space-y-4">
+                    <div class="p-4 rounded-xl bg-purple-50 border border-purple-200 text-sm text-purple-900">
+                        <strong>Творчий проєкт (Високий рівень, до 12 балів):</strong> Спроєктуй власний сучасний український стартап або концепцію «Цифровий день громадянина майбутнього», інтегрувавши <strong>усі 6 напрямів</strong> цифрових технологій.
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-800 mb-1">Назва твого проєкту / стартапу</label>
+                        <input id="high_projectName" type="text" value="${escapeHtml(a.high_projectName)}" placeholder="Наприклад: Еко-кав’ярня «SmartKava» або «Цифровий ліцей 2030»" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-purple-500 outline-none">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                            <label class="block text-xs font-bold text-purple-700 mb-1">1. ШІ та хмарні технології у проєкті</label>
+                            <textarea id="high_tech21" rows="3" placeholder="Як використовуватиметься ШІ, Big Data чи хмара?" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-purple-500">${escapeHtml(a.high_tech21)}</textarea>
+                        </div>
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                            <label class="block text-xs font-bold text-blue-700 mb-1">2. Використання цифрового підпису (КЕП)</label>
+                            <textarea id="high_esign" rows="3" placeholder="Які документи підписуватимуться через Дія.Підпис / КЕП?" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500">${escapeHtml(a.high_esign)}</textarea>
+                        </div>
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                            <label class="block text-xs font-bold text-emerald-700 mb-1">3. Інтернет-банкінг та безпека платежів</label>
+                            <textarea id="high_banking" rows="3" placeholder="Які способи оплати (NFC, еквайринг) та заходи кіберзахисту?" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-emerald-500">${escapeHtml(a.high_banking)}</textarea>
+                        </div>
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                            <label class="block text-xs font-bold text-purple-700 mb-1">4. Стратегія інтернет-маркетингу</label>
+                            <textarea id="high_marketing" rows="3" placeholder="Опиши цільову аудиторію, SMM, SEO та воронку продажів" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-purple-500">${escapeHtml(a.high_marketing)}</textarea>
+                        </div>
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                            <label class="block text-xs font-bold text-blue-700 mb-1">5. Елементи «Розумного дому / офісу»</label>
+                            <textarea id="high_smarthome" rows="3" placeholder="Які IoT-датчики, охорона (Ajax) та сценарії автоматизації?" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-blue-500">${escapeHtml(a.high_smarthome)}</textarea>
+                        </div>
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                            <label class="block text-xs font-bold text-emerald-700 mb-1">6. Взаємодія з е-урядуванням</label>
+                            <textarea id="high_egov" rows="3" placeholder="Реєстрація ФОП у Дії, сплата податків, участь у Prozorro" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-emerald-500">${escapeHtml(a.high_egov)}</textarea>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = `
+            <div class="rounded-3xl bg-gradient-to-r from-purple-700 via-blue-700 to-emerald-600 p-6 text-white shadow-lg mb-6">
+                <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2">Комплексне застосування знань</span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold flex items-center gap-3">
+                    <i class="fa-solid fa-laptop-code"></i>
+                    <span>Комплексна практична робота</span>
+                </h1>
+                <p class="text-blue-100 text-sm mt-1">Обери рівень складності на власний розсуд та виконай завдання за всіма 6 розділами курсу.</p>
+            </div>
+
+            <!-- Level Selector Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                ${['basic', 'medium', 'high'].map(key => {
+                    const m = levelMeta[key];
+                    const active = lvl === key;
+                    return `
+                        <button onclick="selectPracticalLevel('${key}')" class="text-left p-4 rounded-2xl border-2 transition ${active ? 'border-blue-600 bg-white shadow-md ring-2 ring-blue-100' : 'border-slate-200 bg-white/70 hover:bg-white'}">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full text-white bg-gradient-to-r ${m.color}">${m.name}</span>
+                                <span class="text-xs font-bold text-slate-500">до ${m.max} б.</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">${m.desc}</p>
+                        </button>
+                    `;
+                }).join('')}
+            </div>
+
+            <!-- Practical Form Card -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-md border border-indigo-100 mb-6">
+                ${taskHtml}
+
+                <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-sm">
+                        ${state.practical.completed ? `<span class="inline-flex items-center gap-2 text-emerald-700 font-bold bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200"><i class="fa-solid fa-circle-check"></i> Роботу збережено (${levelMeta[lvl].name} • Попередня оцінка: ${state.practical.score} / ${state.practical.maxScore} б.)</span>` : '<span class="text-xs text-slate-500">Заповни поля та натисни «Зберегти практичну роботу»</span>'}
+                    </div>
+                    <button onclick="savePracticalWork()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-500 text-white font-bold text-sm shadow-md hover:opacity-95 transition flex items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Зберегти практичну роботу</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex justify-between">
+                <button onclick="navigateTo('theory-6')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> До розділу 6
+                </button>
+                <button onclick="navigateTo('test')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-blue-600 text-white text-sm font-bold shadow hover:opacity-95">
+                    Перейти до підсумкового тесту <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        `;
+    }
+
+    function selectPracticalLevel(level) {
+        state.practical.level = level;
+        state.practical.maxScore = level === 'basic' ? 6 : (level === 'medium' ? 9 : 12);
+        saveState();
+        renderCurrentSection();
+    }
+
+    function savePracticalWork() {
+        const lvl = state.practical.level;
+        const a = state.practical.answers;
+
+        if (lvl === 'basic') {
+            const correctKeys = [
+                'Цифрові технології XXI ст. (Хмара / ШІ)',
+                'Цифровий підпис (КЕП / Дія.Підпис)',
+                'Інтернет-банкінг (Приват24 / Monobank)',
+                'Інтернет-маркетинг (SEO / SMM)',
+                'Розумний дім (IoT / Ajax)',
+                'Електронне урядування (Дія / Prozorro)'
+            ];
+            let score = 0;
+            for (let i = 1; i <= 6; i++) {
+                const val = document.getElementById(`basic_match_${i}`).value;
+                a[`basic_match_${i}`] = val;
+                if (val === correctKeys[i - 1]) score += 0.85;
+            }
+            a.basic_note = document.getElementById('basic_note').value.trim();
+            if (a.basic_note.length >= 15) score += 0.9;
+            state.practical.score = Math.min(6, Math.round(score * 2) / 2);
+            state.practical.maxScore = 6;
+            state.practical.completed = true;
+        } else if (lvl === 'medium') {
+            let filled = 0;
+            for (let i = 1; i <= 6; i++) {
+                const val = document.getElementById(`med_q${i}`).value.trim();
+                a[`med_q${i}`] = val;
+                if (val.length >= 15) filled++;
+            }
+            if (filled === 0) {
+                showToast('Будь ласка, дай відповіді хоча б на кілька кейсів перед збереженням.', 'warning');
+                return;
+            }
+            state.practical.score = Math.round((filled / 6) * 9 * 2) / 2;
+            state.practical.maxScore = 9;
+            state.practical.completed = true;
+        } else {
+            const fields = ['high_projectName', 'high_tech21', 'high_esign', 'high_banking', 'high_marketing', 'high_smarthome', 'high_egov'];
+            let filled = 0;
+            fields.forEach(f => {
+                const val = document.getElementById(f).value.trim();
+                a[f] = val;
+                if (val.length >= (f === 'high_projectName' ? 3 : 15)) filled++;
+            });
+            if (filled < 2) {
+                showToast('Заповни назву проєкту та ключові розділи перед збереженням.', 'warning');
+                return;
+            }
+            state.practical.score = Math.round((filled / fields.length) * 12 * 2) / 2;
+            state.practical.maxScore = 12;
+            state.practical.completed = true;
+        }
+
+        saveState();
+        renderCurrentSection();
+        showToast('Практичну роботу успішно збережено!', 'success');
+    }
+
+    // =========================================================================
+    // 9. VIEW: FINAL TEST (10 TASKS = 12.0 POINTS)
+    // =========================================================================
+    function renderTest(container) {
+        const submitted = state.test.submitted;
+        const ans = state.test.answers;
+
+        container.innerHTML = `
+            <div class="rounded-3xl bg-gradient-to-r from-purple-700 via-blue-700 to-emerald-600 p-6 text-white shadow-lg mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">10 завдань • Максимум 12 балів</span>
+                    ${submitted ? `<span class="px-3 py-1 rounded-full bg-emerald-400/30 border border-emerald-200/50 text-xs font-extrabold">Результат: ${state.test.score} / 12 балів</span>` : ''}
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold flex items-center gap-3">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Підсумковий тест</span>
+                </h1>
+                <p class="text-blue-100 text-xs sm:text-sm mt-2">
+                    Структура: 3 завдання з однією відповіддю (по 0,5 б.) + 4 завдання з множинним вибором (по 1,5 б.) + 3 завдання на встановлення відповідностей (по 1,5 б.).
+                </p>
+            </div>
+
+            ${submitted ? `
+                <div class="bg-white rounded-2xl p-5 shadow-md border-2 border-emerald-300 mb-6 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-600 via-blue-600 to-emerald-500 text-white flex flex-col items-center justify-center shadow-md">
+                            <span class="text-xl font-extrabold leading-none">${state.test.score}</span>
+                            <span class="text-[10px] opacity-90">з 12</span>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-extrabold text-slate-800">Тест завершено!</h2>
+                            <p class="text-xs sm:text-sm text-slate-600">${getGradeComment(state.test.score)}</p>
+                        </div>
+                    </div>
+                    <button onclick="confirmRetakeTest()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Пройти ще раз
+                    </button>
+                </div>
+            ` : ''}
+
+            <div class="space-y-5" id="test-questions-list">
+                ${TEST_QUESTIONS.map((q, idx) => renderTestQuestionCard(q, idx, ans[q.id], submitted)).join('')}
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                <button onclick="navigateTo('practical')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> До практичної
+                </button>
+                <div class="flex gap-3">
+                    ${!submitted ? `
+                        <button onclick="submitTest()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-500 text-white font-extrabold text-sm shadow-lg hover:opacity-95 transition flex items-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Завершити та перевірити тест</span>
+                        </button>
+                    ` : `
+                        <button onclick="navigateTo('reflection')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-500 text-white font-extrabold text-sm shadow-lg hover:opacity-95 transition flex items-center gap-2">
+                            <span>Перейти до саморефлексії</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    `}
+                </div>
+            </div>
+        `;
+    }
+
+    function renderTestQuestionCard(q, idx, userAns, submitted) {
+        const typeLabels = {
+            single: { text: 'Одиничний вибір • 0,5 б.', badge: 'bg-purple-100 text-purple-700' },
+            multiple: { text: 'Множинний вибір • 1,5 б.', badge: 'bg-blue-100 text-blue-700' },
+            matching: { text: 'Встановлення відповідностей • 1,5 б.', badge: 'bg-emerald-100 text-emerald-700' }
+        };
+        const meta = typeLabels[q.type];
+        const bItem = submitted ? state.test.breakdown.find(b => b.id === q.id) : null;
+
+        let bodyHtml = '';
+
+        if (q.type === 'single') {
+            bodyHtml = `<div class="space-y-2 mt-3">` + q.options.map((opt, oIdx) => {
+                const checked = userAns === oIdx;
+                let stateClass = 'border-slate-200 hover:bg-indigo-50/40';
+                if (submitted) {
+                    if (oIdx === q.correct) stateClass = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                    else if (checked && oIdx !== q.correct) stateClass = 'border-rose-400 bg-rose-50 text-rose-900';
+                } else if (checked) {
+                    stateClass = 'border-purple-500 bg-purple-50/70';
+                }
+                return `
+                    <label class="flex items-center gap-3 p-3 rounded-xl border ${stateClass} cursor-pointer transition text-sm">
+                        <input type="radio" name="${q.id}" value="${oIdx}" ${checked ? 'checked' : ''} ${submitted ? 'disabled' : ''}
+                            onchange="setSingleAnswer('${q.id}', ${oIdx})" class="w-4 h-4 accent-purple-600">
+                        <span>${opt}</span>
+                    </label>
+                `;
+            }).join('') + `</div>`;
+        } else if (q.type === 'multiple') {
+            const arr = Array.isArray(userAns) ? userAns : [];
+            bodyHtml = `<div class="space-y-2 mt-3">` + q.options.map((opt, oIdx) => {
+                const checked = arr.includes(oIdx);
+                const isRight = q.correct.includes(oIdx);
+                let stateClass = 'border-slate-200 hover:bg-blue-50/40';
+                if (submitted) {
+                    if (isRight) stateClass = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                    else if (checked && !isRight) stateClass = 'border-rose-400 bg-rose-50 text-rose-900';
+                } else if (checked) {
+                    stateClass = 'border-blue-500 bg-blue-50/70';
+                }
+                return `
+                    <label class="flex items-center gap-3 p-3 rounded-xl border ${stateClass} cursor-pointer transition text-sm">
+                        <input type="checkbox" ${checked ? 'checked' : ''} ${submitted ? 'disabled' : ''}
+                            onchange="toggleMultipleAnswer('${q.id}', ${oIdx})" class="w-4 h-4 accent-blue-600 rounded">
+                        <span>${opt}</span>
+                    </label>
+                `;
+            }).join('') + `</div>`;
+        } else if (q.type === 'matching') {
+            const arr = Array.isArray(userAns) ? userAns : ['', '', ''];
+            bodyHtml = `<div class="space-y-3 mt-3">` + q.left.map((leftText, lIdx) => {
+                const val = arr[lIdx] || '';
+                const isPairRight = submitted && val === q.correct[lIdx];
+                const borderStyle = submitted ? (isPairRight ? 'border-emerald-500 bg-emerald-50/60' : 'border-rose-400 bg-rose-50/60') : 'border-slate-200 bg-slate-50/60';
+                return `
+                    <div class="p-3 rounded-xl border ${borderStyle} grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+                        <div class="text-sm font-semibold text-slate-800">${lIdx + 1}. ${leftText}</div>
+                        <div>
+                            <select ${submitted ? 'disabled' : ''} onchange="setMatchingAnswer('${q.id}', ${lIdx}, this.value)"
+                                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:border-emerald-500">
+                                <option value="">— Оберіть відповідність —</option>
+                                ${q.rightOptions.map(ro => `<option value="${escapeHtml(ro)}" ${val === ro ? 'selected' : ''}>${ro}</option>`).join('')}
+                            </select>
+                            ${submitted && !isPairRight ? `<div class="text-[11px] text-emerald-700 font-semibold mt-1">Правильно: ${q.correct[lIdx]}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('') + `</div>`;
+        }
+
+        return `
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-indigo-100">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full ${meta.badge}">${meta.text}</span>
+                    ${submitted && bItem ? `<span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${bItem.earned === q.points ? 'bg-emerald-100 text-emerald-700' : (bItem.earned > 0 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700')}">Нараховано: ${bItem.earned} / ${q.points} б.</span>` : ''}
+                </div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-800 leading-snug">
+                    Завдання ${idx + 1}. ${q.question}
+                </h3>
+                ${bodyHtml}
+            </div>
+        `;
+    }
+
+    function setSingleAnswer(qId, oIdx) {
+        state.test.answers[qId] = oIdx;
+        saveState();
+    }
+
+    function toggleMultipleAnswer(qId, oIdx) {
+        if (!Array.isArray(state.test.answers[qId])) state.test.answers[qId] = [];
+        const arr = state.test.answers[qId];
+        const pos = arr.indexOf(oIdx);
+        if (pos === -1) arr.push(oIdx);
+        else arr.splice(pos, 1);
+        saveState();
+    }
+
+    function setMatchingAnswer(qId, lIdx, val) {
+        if (!Array.isArray(state.test.answers[qId])) state.test.answers[qId] = ['', '', ''];
+        state.test.answers[qId][lIdx] = val;
+        saveState();
+    }
+
+    function submitTest() {
+        let total = 0;
+        const breakdown = [];
+
+        TEST_QUESTIONS.forEach((q, idx) => {
+            const u = state.test.answers[q.id];
+            let earned = 0;
+
+            if (q.type === 'single') {
+                if (u === q.correct) earned = 0.5;
+            } else if (q.type === 'multiple') {
+                const arr = Array.isArray(u) ? u : [];
+                let correctHits = 0;
+                let wrongHits = 0;
+                arr.forEach(v => {
+                    if (q.correct.includes(v)) correctHits++;
+                    else wrongHits++;
+                });
+                // 3 correct options -> 0.5 per correct, -0.5 per wrong, clamped to [0, 1.5]
+                const raw = (correctHits - wrongHits) * 0.5;
+                earned = Math.max(0, Math.min(1.5, Math.round(raw * 2) / 2));
+            } else if (q.type === 'matching') {
+                const arr = Array.isArray(u) ? u : ['', '', ''];
+                let pairs = 0;
+                for (let i = 0; i < 3; i++) {
+                    if (arr[i] === q.correct[i]) pairs++;
+                }
+                earned = pairs * 0.5; // 3 pairs x 0.5 = 1.5
+            }
+
+            total += earned;
+            breakdown.push({
+                id: q.id,
+                num: idx + 1,
+                type: q.type,
+                earned: earned,
+                max: q.points
+            });
+        });
+
+        state.test.score = Math.round(total * 10) / 10;
+        state.test.breakdown = breakdown;
+        state.test.submitted = true;
+        saveState();
+        renderCurrentSection();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(`Тест перевірено! Твій результат: ${state.test.score} із 12 балів`, 'success');
+    }
+
+    function confirmRetakeTest() {
+        showConfirmModal(
+            'Пройти тест повторно?',
+            'Поточні відповіді та бал за тест будуть скинуті, і ти зможеш скласти тест ще раз.',
+            () => {
+                state.test = structuredClone(defaultState.test);
+                saveState();
+                renderCurrentSection();
+                showToast('Тест скинуто. Успіхів у новій спробі!', 'info');
+            }
+        );
+    }
+
+    function getGradeComment(score) {
+        if (score >= 10) return 'Високий рівень! Ти чудово орієнтуєшся в сучасних цифрових технологіях.';
+        if (score >= 7) return 'Достатній рівень! Гарний результат, переглянь помилки для вдосконалення.';
+        if (score >= 4) return 'Середній рівень. Рекомендуємо повторити теоретичні розділи посібника.';
+        return 'Початковий рівень. Опрацюй теорію ще раз і спробуй покращити результат!';
+    }
+
+    // =========================================================================
+    // 10. VIEW: SELF-REFLECTION
+    // =========================================================================
+    function renderReflection(container) {
+        const r = state.reflection;
+        const moods = [
+            { id: 'inspired', emoji: '🚀', label: 'Натхненно, усе зрозуміло!' },
+            { id: 'good', emoji: '😊', label: 'Добре, дізнався(лась) багато нового' },
+            { id: 'neutral', emoji: '🤔', label: 'Цікаво, але є над чим подумати' },
+            { id: 'hard', emoji: '😅', label: 'Було складно, треба повторити' }
+        ];
+        const topics = [
+            { key: 't1', label: '1. Цифрові технології XXI ст.' },
+            { key: 't2', label: '2. Цифровий підпис' },
+            { key: 't3', label: '3. Інтернет-банкінг' },
+            { key: 't4', label: '4. Інтернет-маркетинг' },
+            { key: 't5', label: '5. Розумний дім' },
+            { key: 't6', label: '6. Електронне урядування' }
+        ];
+
+        container.innerHTML = `
+            <div class="rounded-3xl bg-gradient-to-r from-purple-700 via-blue-700 to-emerald-600 p-6 text-white shadow-lg mb-6">
+                <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-2">Підбиття підсумків</span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold flex items-center gap-3">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>Саморефлексія</span>
+                </h1>
+                <p class="text-blue-100 text-sm mt-1">Оціни власний прогрес та поділися враженнями від вивчення теми.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-md border border-indigo-100 space-y-6 mb-6">
+                <!-- Mood Selector -->
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-800 mb-3">1. Який твій настрій після опрацювання посібника?</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${moods.map(m => `
+                            <button onclick="selectMood('${m.id}')" class="flex items-center gap-3 p-3.5 rounded-xl border-2 text-left transition ${r.mood === m.id ? 'border-purple-600 bg-purple-50 shadow-sm' : 'border-slate-200 hover:bg-slate-50'}">
+                                <span class="text-2xl">${m.emoji}</span>
+                                <span class="text-sm font-semibold text-slate-700">${m.label}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Topic Confidence Sliders -->
+                <div>
+                    <h2 class="text-sm font-extrabold text-slate-800 mb-3">2. Оціни свою впевненість у кожному розділі (від 1 до 5):</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        ${topics.map(t => `
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                                <div class="flex justify-between text-xs font-bold text-slate-700 mb-2">
+                                    <span>${t.label}</span>
+                                    <span id="val-${t.key}" class="text-blue-700">${r.ratings[t.key]} / 5</span>
+                                </div>
+                                <input type="range" min="1" max="5" value="${r.ratings[t.key]}"
+                                    oninput="updateRefRating('${t.key}', this.value)"
+                                    class="w-full accent-blue-600 cursor-pointer">
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Open Reflection Prompts -->
+                <div class="space-y-4">
+                    <h2 class="text-sm font-extrabold text-slate-800">3. Короткі відповіді для самоаналізу:</h2>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Що найважливішого або найновішого я дізнався / дізналася?</label>
+                        <textarea id="ref-learned" rows="2" placeholder="Наприклад: як працює асиметричне шифрування КЕП..." class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:border-blue-500 outline-none">${escapeHtml(r.learned)}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Який розділ виявився найцікавішим?</label>
+                        <input id="ref-interesting" type="text" value="${escapeHtml(r.interesting)}" placeholder="Наприклад: Розумний дім та український бренд Ajax" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Що було найскладнішим і потребує додаткового повторення?</label>
+                        <input id="ref-difficult" type="text" value="${escapeHtml(r.difficult)}" placeholder="Наприклад: відмінність між SEO та таргетингом" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Як я зможу застосувати ці знання в реальному житті?</label>
+                        <textarea id="ref-reallife" rows="2" placeholder="Наприклад: захищу власну картку в інтернет-банкінгу..." class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:border-emerald-500 outline-none">${escapeHtml(r.realLife)}</textarea>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-xs text-slate-500">Усі відповіді саморефлексії додадуться до твого PDF-звіту</span>
+                    <button onclick="saveReflection()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 via-blue-600 to-emerald-500 text-white font-bold text-sm shadow-md hover:opacity-95 transition flex items-center gap-2">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>Зберегти саморефлексію</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex justify-between">
+                <button onclick="navigateTo('test')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> До тесту
+                </button>
+                <button onclick="navigateTo('results')" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-blue-600 text-white font-bold text-sm shadow-md hover:opacity-95">
+                    Перейти до PDF-звіту <i class="fa-solid fa-file-pdf ml-1"></i>
+                </button>
+            </div>
+        `;
+    }
+
+    function selectMood(moodId) {
+        state.reflection.mood = moodId;
+        saveState();
+        renderCurrentSection();
+    }
+
+    function updateRefRating(key, val) {
+        state.reflection.ratings[key] = Number(val);
+        const el = document.getElementById(`val-${key}`);
+        if (el) el.textContent = `${val} / 5`;
+        saveState();
+    }
+
+    function saveReflection() {
+        state.reflection.learned = document.getElementById('ref-learned').value.trim();
+        state.reflection.interesting = document.getElementById('ref-interesting').value.trim();
+        state.reflection.difficult = document.getElementById('ref-difficult').value.trim();
+        state.reflection.realLife = document.getElementById('ref-reallife').value.trim();
+        state.reflection.completed = true;
+        saveState();
+        showToast('Саморефлексію успішно збережено!', 'success');
+    }
+
+    // =========================================================================
+    // 11. VIEW: RESULTS & PDF EXPORT (FOR GOOGLE CLASSROOM)
+    // =========================================================================
+    function renderResults(container) {
+        const nowStr = new Date().toLocaleString('uk-UA');
+        const levelNames = { basic: 'Початковий (до 6 б.)', medium: 'Середній (до 9 б.)', high: 'Високий (до 12 б.)' };
+        const moodMap = {
+            inspired: '🚀 Натхненно, усе зрозуміло!',
+            good: '😊 Добре, дізнався(лась) багато нового',
+            neutral: '🤔 Цікаво, але є над чим подумати',
+            hard: '😅 Було складно, треба повторити'
+        };
+
+        // Summarize practical work answers for the PDF
+        let practicalSummaryHtml = '';
+        const pa = state.practical.answers;
+        if (!state.practical.completed) {
+            practicalSummaryHtml = `<p class="text-slate-500 italic text-xs">Практичну роботу ще не збережено.</p>`;
+        } else if (state.practical.level === 'basic') {
+            practicalSummaryHtml = `
+                <ul class="list-disc pl-5 text-xs text-slate-700 space-y-1">
+                    ${[1,2,3,4,5,6].map(i => `<li>Ситуація ${i}: <strong>${escapeHtml(pa['basic_match_'+i] || '—')}</strong></li>`).join('')}
+                </ul>
+                <p class="text-xs text-slate-700 mt-2"><strong>Висновок учня:</strong> ${escapeHtml(pa.basic_note || '—')}</p>
+            `;
+        } else if (state.practical.level === 'medium') {
+            const labels = ['Цифрові технології XXI ст.', 'Цифровий підпис', 'Інтернет-банкінг', 'Інтернет-маркетинг', 'Розумний дім', 'Електронне урядування'];
+            practicalSummaryHtml = `
+                <div class="space-y-1.5 text-xs text-slate-700">
+                    ${labels.map((lb, idx) => `<div><strong>${idx+1}. ${lb}:</strong> ${escapeHtml(pa['med_q'+(idx+1)] || '—')}</div>`).join('')}
+                </div>
+            `;
+        } else {
+            practicalSummaryHtml = `
+                <div class="text-xs text-slate-700 space-y-1.5">
+                    <div><strong>Назва проєкту:</strong> ${escapeHtml(pa.high_projectName || '—')}</div>
+                    <div><strong>1. ШІ та хмара:</strong> ${escapeHtml(pa.high_tech21 || '—')}</div>
+                    <div><strong>2. Цифровий підпис (КЕП):</strong> ${escapeHtml(pa.high_esign || '—')}</div>
+                    <div><strong>3. Інтернет-банкінг:</strong> ${escapeHtml(pa.high_banking || '—')}</div>
+                    <div><strong>4. Інтернет-маркетинг:</strong> ${escapeHtml(pa.high_marketing || '—')}</div>
+                    <div><strong>5. Розумний дім:</strong> ${escapeHtml(pa.high_smarthome || '—')}</div>
+                    <div><strong>6. Електронне урядування:</strong> ${escapeHtml(pa.high_egov || '—')}</div>
+                </div>
+            `;
+        }
+
+        // Breakdown test by category
+        const b = state.test.breakdown || [];
+        const singleSum = b.filter(x => x.type === 'single').reduce((s, x) => s + x.earned, 0);
+        const multiSum = b.filter(x => x.type === 'multiple').reduce((s, x) => s + x.earned, 0);
+        const matchSum = b.filter(x => x.type === 'matching').reduce((s, x) => s + x.earned, 0);
+
+        container.innerHTML = `
+            <!-- Action Header -->
+            <div class="rounded-3xl bg-gradient-to-r from-purple-700 via-blue-700 to-emerald-600 p-6 text-white shadow-lg mb-6">
+                <h1 class="text-2xl sm:text-3xl font-extrabold flex items-center gap-3 mb-2">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <span>Результати навчання та експорт у PDF</span>
+                </h1>
+                <p class="text-blue-100 text-sm mb-4">
+                    Перевір свої дані та натисни кнопку нижче, щоб завантажити готовий PDF-файл і прикріпити його до завдання в Google Класрум.
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <button id="btn-download-pdf" onclick="downloadPdfReport()" class="px-5 py-2.5 rounded-xl bg-white text-blue-700 hover:bg-emerald-50 font-extrabold text-sm shadow-lg transition flex items-center gap-2">
+                        <i class="fa-solid fa-download text-purple-600"></i>
+                        <span>Завантажити PDF для Класрум</span>
+                    </button>
+                    <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Друк / Зберегти через браузер</span>
+                    </button>
+                </div>
+            </div>
+
+            ${(!state.student.fullName.trim() || !state.student.className.trim()) ? `
+                <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-sm mb-6 flex flex-wrap items-center justify-between gap-3">
+                    <span><i class="fa-solid fa-triangle-exclamation text-amber-600 mr-2"></i>Увага: ти ще не заповнив(ла) <strong>Прізвище та ім’я</strong> або <strong>Клас</strong>!</span>
+                    <button onclick="navigateTo('home')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-bold hover:bg-amber-600">Заповнити зараз</button>
+                </div>
+            ` : ''}
+
+            <!-- Printable / Exportable PDF Report Preview -->
+            <div id="pdf-report-content" class="bg-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-200 text-slate-800">
+                <!-- Report Top Header -->
+                <div class="border-b-2 border-blue-600 pb-4 mb-5 flex flex-wrap justify-between items-start gap-4">
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-purple-700 mb-1">
+                            9 НУШ: Цифрові технології в сучасному суспільстві
+                        </div>
+                        <h2 class="text-xl font-extrabold text-slate-900">Звіт про виконання навчальних завдань</h2>
+                    </div>
+                    <div class="text-right text-xs text-slate-500">
+                        <div>Дата формування:</div>
+                        <div class="font-bold text-slate-700">${nowStr}</div>
+                    </div>
+                </div>
+
+                <!-- Student Info -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 mb-5 text-sm">
+                    <div><span class="text-slate-500">Учень / Учениця:</span> <strong class="text-slate-900">${escapeHtml(state.student.fullName || 'Не вказано')}</strong></div>
+                    <div><span class="text-slate-500">Клас:</span> <strong class="text-slate-900">${escapeHtml(state.student.className || 'Не вказано')}</strong></div>
+                </div>
+
+                <!-- 1. Theory Progress -->
+                <div class="mb-5">
+                    <h3 class="text-sm font-extrabold uppercase text-purple-700 mb-2 border-b border-slate-100 pb-1">
+                        1. Опрацювання теоретичних розділів (${state.readTheory.length} із 6)
+                    </h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                        ${Object.values(THEORY_SECTIONS).map(sec => {
+                            const done = state.readTheory.includes(sec.id);
+                            return `<div class="p-2 rounded-lg border ${done ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+                                ${done ? '✔' : '○'} ${sec.num}. ${sec.title}
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- 2. Practical Work -->
+                <div class="mb-5">
+                    <h3 class="text-sm font-extrabold uppercase text-blue-700 mb-2 border-b border-slate-100 pb-1">
+                        2. Комплексна практична робота
+                    </h3>
+                    <div class="flex flex-wrap gap-4 text-xs mb-2">
+                        <span>Обраний рівень: <strong>${levelNames[state.practical.level]}</strong></span>
+                        <span>Статус: <strong>${state.practical.completed ? 'Виконано' : 'Не виконано'}</strong></span>
+                        ${state.practical.completed ? `<span>Попередня оцінка: <strong>${state.practical.score} / ${state.practical.maxScore} б.</strong></span>` : ''}
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        ${practicalSummaryHtml}
+                    </div>
+                </div>
+
+                <!-- 3. Final Test -->
+                <div class="mb-5">
+                    <h3 class="text-sm font-extrabold uppercase text-emerald-700 mb-2 border-b border-slate-100 pb-1">
+                        3. Підсумковий тест (максимум 12,0 балів)
+                    </h3>
+                    ${state.test.submitted ? `
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 p-3 rounded-xl mb-3">
+                            <span class="text-sm font-bold text-emerald-900">Підсумковий бал за тест:</span>
+                            <span class="text-lg font-extrabold text-emerald-700">${state.test.score} / 12,0 балів</span>
+                        </div>
+                        <table class="w-full text-xs border-collapse border border-slate-200">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700">
+                                    <th class="border border-slate-200 p-2 text-left">Тип завдань</th>
+                                    <th class="border border-slate-200 p-2 text-center">Кількість</th>
+                                    <th class="border border-slate-200 p-2 text-center">Нараховано</th>
+                                    <th class="border border-slate-200 p-2 text-center">Максимум</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="border border-slate-200 p-2">Вибір однієї відповіді (0,5 б.)</td>
+                                    <td class="border border-slate-200 p-2 text-center">3</td>
+                                    <td class="border border-slate-200 p-2 text-center font-bold">${singleSum}</td>
+                                    <td class="border border-slate-200 p-2 text-center">1,5</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-slate-200 p-2">Множинний вибір (1,5 б.)</td>
+                                    <td class="border border-slate-200 p-2 text-center">4</td>
+                                    <td class="border border-slate-200 p-2 text-center font-bold">${multiSum}</td>
+                                    <td class="border border-slate-200 p-2 text-center">6,0</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-slate-200 p-2">Встановлення відповідностей (1,5 б.)</td>
+                                    <td class="border border-slate-200 p-2 text-center">3</td>
+                                    <td class="border border-slate-200 p-2 text-center font-bold">${matchSum}</td>
+                                    <td class="border border-slate-200 p-2 text-center">4,5</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    ` : `<p class="text-xs text-slate-500 italic">Підсумковий тест ще не пройдено.</p>`}
+                </div>
+
+                <!-- 4. Self-Reflection -->
+                <div>
+                    <h3 class="text-sm font-extrabold uppercase text-indigo-700 mb-2 border-b border-slate-100 pb-1">
+                        4. Саморефлексія
+                    </h3>
+                    ${state.reflection.completed ? `
+                        <div class="text-xs text-slate-700 space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <div><strong>Настрій:</strong> ${moodMap[state.reflection.mood] || 'Не обрано'}</div>
+                            <div><strong>Самооцінка володіння темами (1–5):</strong>
+                                Р1: ${state.reflection.ratings.t1}/5 • Р2: ${state.reflection.ratings.t2}/5 • Р3: ${state.reflection.ratings.t3}/5 •
+                                Р4: ${state.reflection.ratings.t4}/5 • Р5: ${state.reflection.ratings.t5}/5 • Р6: ${state.reflection.ratings.t6}/5
+                            </div>
+                            <div><strong>Що нового дізнався(лась):</strong> ${escapeHtml(state.reflection.learned || '—')}</div>
+                            <div><strong>Найцікавіший розділ:</strong> ${escapeHtml(state.reflection.interesting || '—')}</div>
+                            <div><strong>Що потребує повторення:</strong> ${escapeHtml(state.reflection.difficult || '—')}</div>
+                            <div><strong>Застосування в житті:</strong> ${escapeHtml(state.reflection.realLife || '—')}</div>
+                        </div>
+                    ` : `<p class="text-xs text-slate-500 italic">Розділ саморефлексії ще не заповнено.</p>`}
+                </div>
+            </div>
+        `;
+    }
+
+    // Generate PDF using html2pdf.js (supports full Ukrainian Cyrillic cleanly)
+    async function downloadPdfReport() {
+        const element = document.getElementById('pdf-report-content');
+        const btn = document.getElementById('btn-download-pdf');
+        if (!element) return;
+
+        const safeName = (state.student.fullName.trim() || 'Uchen').replace(/[^a-zA-Zа-яА-ЯіІїЇєЄґҐ0-9_\- ]/g, '').replace(/\s+/g, '_');
+        const safeClass = (state.student.className.trim() || '9klas').replace(/[^a-zA-Zа-яА-ЯіІїЇєЄґҐ0-9_\-]/g, '');
+        const filename = `Zvit_9NUSH_${safeName}_${safeClass}.pdf`;
+
+        try {
+            if (typeof html2pdf === 'undefined') {
+                showToast('Бібліотека PDF недоступна офлайн. Використовуй кнопку «Друк / Зберегти через браузер».', 'warning');
+                return;
+            }
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Формування PDF...</span>';
+
+            const opt = {
+                margin:       [10, 10, 10, 10],
+                filename:     filename,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            await html2pdf().set(opt).from(element).save();
+            showToast(`Файл ${filename} успішно завантажено!`, 'success');
+        } catch (err) {
+            console.error('PDF Error:', err);
+            showToast('Помилка генерації PDF. Спробуй кнопку «Друк / Зберегти через браузер».', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-download text-purple-600"></i> <span>Завантажити PDF для Класрум</span>';
+        }
+    }
+
+    // =========================================================================
+    // 12. HELPERS & MOBILE SIDEBAR EVENTS
+    // =========================================================================
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+
+    function openMobileSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
+    document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+    backdrop.addEventListener('click', closeMobileSidebar);
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+        renderCurrentSection();
+    });
+    </script>
+</body>
+</html>
